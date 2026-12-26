@@ -155,4 +155,41 @@ public class DefaultService {
     private Long businessDurationMs(long startedAt) {
         return (System.nanoTime() - startedAt) / 1_000_000L;
     }
+
+    public ResponseEntity<Void> getOrders() {
+        long businessStartedAt = System.nanoTime();
+        try {
+            // TODO: Implement custom business logic
+            // Available repository methods:
+            //   - save(entity) - Create or update
+            //   - findById(id) - Find by ID
+            //   - findAll() - Get all entities
+            //   - existsById(id) - Check if exists
+            //   - deleteById(id) - Delete by ID
+            //   - count() - Count all entities
+            businessOperationLogger.record(BusinessOperationEvent.builder()
+                            .operation("getOrders")
+                            .resource("DefaultApi")
+                            .action("UNKNOWN")
+                            .status("NOT_IMPLEMENTED")
+                            .repository("DefaultApiRepository")
+                            .collection("demo_service_1_default")
+                            .durationMs(businessDurationMs(businessStartedAt))
+                            .build());
+            throw ApiException.notImplemented("Generated operation getOrders requires custom business logic");
+        } catch (RuntimeException exception) {
+            businessOperationLogger.record(BusinessOperationEvent.builder()
+                            .operation("getOrders")
+                            .resource("DefaultApi")
+                            .action("READ")
+                            .status("FAILED")
+                            .repository("DefaultApiDomainRepository")
+                            .collection("demo_service_1_default")
+                            .durationMs(businessDurationMs(businessStartedAt))
+                            .errorCode("database_read_failed")
+                            .errorMessage(exception.getMessage())
+                            .build(), exception);
+            throw exception;
+        }
+    }
 }

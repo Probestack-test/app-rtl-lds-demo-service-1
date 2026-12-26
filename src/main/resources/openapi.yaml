@@ -19,5 +19,11 @@ paths:
           description: Items retrieved
       summary: List items
       x-accepts: application/json
+  /orders:
+    get:
+      responses:
+        "200":
+          description: Orders fetch successfully
+      operationId: getOrders
 components:
   schemas: {}
