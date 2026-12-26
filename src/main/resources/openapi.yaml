@@ -25,5 +25,11 @@ paths:
         "200":
           description: Orders fetch successfully
       operationId: getOrders
+  /users:
+    get:
+      responses:
+        "200":
+          description: Users fetch successfull
+      operationId: getUsers
 components:
   schemas: {}
