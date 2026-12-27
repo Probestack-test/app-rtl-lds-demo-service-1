@@ -31,5 +31,11 @@ paths:
         "200":
           description: Users fetch successfull
       operationId: getUsers
+  /products:
+    get:
+      responses:
+        "200":
+          description: Products fetch successfully
+      operationId: getProducts
 components:
   schemas: {}
