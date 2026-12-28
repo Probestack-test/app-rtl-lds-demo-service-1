@@ -37,5 +37,11 @@ paths:
         "200":
           description: Products fetch successfully
       operationId: getProducts
+  /abc:
+    get:
+      responses:
+        "200":
+          description: serty
+      operationId: getzAbc
 components:
   schemas: {}

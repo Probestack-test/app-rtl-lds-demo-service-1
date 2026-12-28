@@ -132,4 +132,26 @@ public interface DefaultApi {
     ) {
                         return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
                                     }
+
+    /**
+     * GET /abc
+     *
+     * @return serty (status code 200)
+     */
+    @Operation(
+        operationId = "getzAbc",
+        responses = {
+            @ApiResponse(responseCode = "200", description = "serty")
+        }
+    )
+    @RequestMapping(
+        method = RequestMethod.GET,
+        value = "/abc"
+    )
+    
+    default ResponseEntity<Void> getzAbc(
+        
+    ) {
+                        return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
+                                    }
 }

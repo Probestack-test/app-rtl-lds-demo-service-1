@@ -80,4 +80,17 @@ public class DefaultApiController implements DefaultApi {
             throw e;
         }
     }
+
+    @Override()
+    public ResponseEntity<Void> getzAbc() {
+        log.info("Processing getzAbc request");
+        try {
+            var response = defaultService.getzAbc();
+            log.info("getzAbc completed successfully");
+            return response;
+        } catch (Exception e) {
+            log.error("Failed to process getzAbc: {}", e.getMessage(), e);
+            throw e;
+        }
+    }
 }
