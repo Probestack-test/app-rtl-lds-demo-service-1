@@ -1,0 +1,53 @@
+name: Seal deployment reference credentials
+run-name: Seal deployment reference ${{ inputs.operation_id }}
+'on':
+  workflow_dispatch:
+    inputs:
+      operation_id:
+        required: true
+        type: string
+      manifest_sha256:
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  seal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+    - name: Checkout the reviewed credential-transfer revision
+      uses: actions/checkout@v4
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+    - name: Install established sealed-box implementation
+      run: python3 -m pip install --disable-pip-version-check 'PyNaCl==1.6.2'
+    - name: Seal only the approved reference credentials
+      env:
+        FORGECRUX_DISPATCH_TOKEN: ${{ secrets.FORGECRUX_DISPATCH_TOKEN }}
+        PROB_SERVICE_TOKEN_TENANT_ID: ${{ secrets.PROB_SERVICE_TOKEN_TENANT_ID }}
+        MANIFEST_SHA256: ${{ inputs.manifest_sha256 }}
+      run: "python3 - <<'PY'\nimport base64, hashlib, json, os\nfrom pathlib import\
+        \ Path\nfrom nacl.public import PublicKey, SealedBox\nraw=Path('.github/deploy-reference-seal.json').read_bytes()\n\
+        if hashlib.sha256(raw).hexdigest()!=os.environ['MANIFEST_SHA256']:\n    raise\
+        \ SystemExit('Manifest digest mismatch')\nspec=json.loads(raw)\nif spec['source_repository']!=os.environ['GITHUB_REPOSITORY']:\n\
+        \    raise SystemExit('Unexpected credential source')\nexpected={\n 'Probestack-test/app-rtl-lds-cross-org-deploy-reference':{'FORGECRUX_DISPATCH_TOKEN':'FORGECRUX_DISPATCH_TOKEN','PROB_SERVICE_TOKEN_TENANT_ID':'PROB_SERVICE_TOKEN_TENANT_ID'},\n\
+        \ 'ForgeCrux/pipeline-template':{'CLOUD_RUN_REFERENCE_TENANT_ID':'PROB_SERVICE_TOKEN_TENANT_ID'}\n\
+        }\nif len(spec['destinations'])!=2 or {d['repository']:d['mapping'] for d\
+        \ in spec['destinations']}!=expected:\n    raise SystemExit('Unexpected destination\
+        \ or secret mapping')\nif any(not os.environ.get(name) for name in ('FORGECRUX_DISPATCH_TOKEN','PROB_SERVICE_TOKEN_TENANT_ID')):\n\
+        \    raise SystemExit('A required existing source value is missing')\nresult={'source_repository':spec['source_repository'],'manifest_sha256':os.environ['MANIFEST_SHA256'],'destinations':[]}\n\
+        for destination in spec['destinations']:\n    box=SealedBox(PublicKey(base64.b64decode(destination['public_key'],validate=True)))\n\
+        \    sealed={name:base64.b64encode(box.encrypt(os.environ[source_name].encode())).decode()\
+        \ for name,source_name in destination['mapping'].items()}\n    result['destinations'].append({'repository':destination['repository'],'key_id':destination['key_id'],'secrets':sealed})\n\
+        path=Path(os.environ['RUNNER_TEMP'])/'sealed-reference-values.json'\npath.write_text(json.dumps(result),encoding='utf-8')\n\
+        print('Prepared 3 encrypted entries. No plaintext values were exported.')\n\
+        PY\n"
+    - name: Upload encrypted operational payload
+      uses: actions/upload-artifact@v4
+      with:
+        name: sealed-reference-${{ inputs.operation_id }}
+        path: ${{ runner.temp }}/sealed-reference-values.json
+        retention-days: 1
+        if-no-files-found: error

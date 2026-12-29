@@ -1,0 +1,22 @@
+{
+  "source_repository": "Probestack-test/app-rtl-lds-demo-service-1",
+  "destinations": [
+    {
+      "repository": "Probestack-test/app-rtl-lds-cross-org-deploy-reference",
+      "key_id": "3380204578043523366",
+      "public_key": "WLDJPoZVQUCMn4tE9n/zFacr7vh9NrxPXWTUs4ZF3S8=",
+      "mapping": {
+        "FORGECRUX_DISPATCH_TOKEN": "FORGECRUX_DISPATCH_TOKEN",
+        "PROB_SERVICE_TOKEN_TENANT_ID": "PROB_SERVICE_TOKEN_TENANT_ID"
+      }
+    },
+    {
+      "repository": "ForgeCrux/pipeline-template",
+      "key_id": "3380204578043523366",
+      "public_key": "f2YYP/kC8nJXlFMIsG07vaRp9IlFXWjiFoVvzTrqdRc=",
+      "mapping": {
+        "CLOUD_RUN_REFERENCE_TENANT_ID": "PROB_SERVICE_TOKEN_TENANT_ID"
+      }
+    }
+  ]
+}
