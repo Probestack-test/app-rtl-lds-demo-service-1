@@ -1,5 +1,5 @@
 name: Bootstrap central onboarding dispatch credential
-run-name: Onboarding dispatch credential 9e99f634-1c48-48ae-bf48-a910baf40677
+run-name: Onboarding dispatch credential 499efd18-fa46-4563-ae4e-54be53744d05
 'on':
   workflow_dispatch: {}
 permissions: {}
@@ -42,7 +42,7 @@ jobs:
     - name: Upload encrypted credential
       uses: actions/upload-artifact@v4
       with:
-        name: onboarding-dispatch-9e99f634-1c48-48ae-bf48-a910baf40677
+        name: onboarding-dispatch-499efd18-fa46-4563-ae4e-54be53744d05
         path: ${{ runner.temp }}/onboarding-dispatch-sealed.json
         retention-days: 1
         if-no-files-found: error
